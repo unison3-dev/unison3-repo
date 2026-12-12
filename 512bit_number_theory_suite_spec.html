@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>512bit対応 整数論演算ライブラリ＆ツール群 外部仕様書</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --primary: #0f172a;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --border: #e2e8f0;
+        --code-bg: #0f172a;
+        --code-text: #f1f5f9;
+        --badge-bg: #dbeafe;
+        --badge-text: #1e40af;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem 4rem;
+        font-size: 0.9em;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.75;
+      }
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+        padding: 2.5rem 3rem;
+      }
+      @media (max-width: 768px) {
+        .container {
+          padding: 1.5rem 1.25rem;
+        }
+      }
+      header {
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 1.5rem;
+        margin-bottom: 2rem;
+      }
+      .doc-badge {
+        display: inline-block;
+        background: var(--badge-bg);
+        color: var(--badge-text);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        margin-bottom: 0.6rem;
+        letter-spacing: 0.04em;
+      }
+      h1 {
+        margin: 0.2rem 0 0.8rem;
+        font-size: 1.85rem;
+        color: var(--primary);
+        line-height: 1.3;
+      }
+      .meta {
+        font-size: 0.9rem;
+        color: var(--muted);
+        background: #f1f5f9;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+      }
+      .meta code {
+        background: #e2e8f0;
+        color: #0f172a;
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+      }
+
+        nav.toc {
+        background: var(--accent-soft);
+        border-left: 4px solid var(--accent);
+        padding: 1rem 1.4rem;
+        border-radius: 0 8px 8px 0;
+        margin-bottom: 2.5rem;
+      }
+      nav.toc strong {
+        display: block;
+        margin-bottom: 0.4rem;
+        color: var(--primary);
+      }
+      nav.toc ul {
+        margin: 0;
+        padding-left: 1.2rem;
+        columns: 2;
+      }
+      @media (max-width: 600px) {
+        nav.toc ul {
+          columns: 1;
+        }
+      }
+      nav.toc a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      nav.toc a:hover {
+        text-decoration: underline;
+      }
+      h2 {
+        margin-top: 2.6rem;
+        padding-bottom: 0.45rem;
+        border-bottom: 2px solid var(--border);
+        color: var(--primary);
+        font-size: 1.3rem;
+      }
+      h3 {
+        margin-top: 1.8rem;
+        color: #0f172a;
+        font-size: 1.15rem;
+        border-left: 4px solid var(--accent);
+        padding-left: 0.65rem;
+      }
+      h4 {
+        margin-top: 1.25rem;
+        color: #334155;
+        font-size: 1rem;
+      }
+      p {
+        margin: 0.75rem 0;
+      }
+      ul,
+      ol {
+        padding-left: 1.4rem;
+        margin: 0.6rem 0;
+      }
+      li {
+        margin: 0.35rem 0;
+      }
+      code {
+        font-family: Consolas, Monaco, "Courier New", monospace;
+        background: #f1f5f9;
+        color: #b91c1c;
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        font-size: 0.95em;
+      }
+      pre {
+        background: var(--code-bg);
+        color: var(--code-text);
+        padding: 1.1rem 1.3rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: Consolas, Monaco, "Courier New", monospace;
+        font-size: 0.86rem;
+        line-height: 1.55;
+        margin: 1rem 0;
+      }
+      pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+        font-size: 1.05em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.4rem;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 0.65rem 0.85rem;
+        text-align: left;
+        vertical-align: middle;
+      }
+      th {
+        background: #f1f5f9;
+        color: var(--primary);
+        font-weight: 700;
+      }
+      tr:nth-child(even) td {
+        background: #fafbfc;
+      }
+      .api-box {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.85rem 1.1rem;
+        margin: 0.8rem 0;
+        font-family: Consolas, Monaco, "Courier New", monospace;
+        font-size: 0.9rem;
+      }
+      footer {
+        margin-top: 3rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--border);
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <span class="doc-badge">EXTERNAL SPECIFICATION · 512-BIT EDITION</span>
+        <h1>512bit対応 整数論演算ライブラリ＆ツール群 外部仕様書</h1>
+        <div class="meta">
+          <strong>対象コア:</strong> 整数論演算ロジック<br />
+          <code>bn_clib.c</code> / <code>bn_bpsw.c</code> / <code>bn_ecpp.c</code> (<code>hilbert_table.h</code>) /
+          <code>bn_primes.c</code> / <code>bn_factor.c</code> / <code>bn_ecm.c</code> / <code>bn_siqs.c</code><br />
+          <strong>Author:</strong> N.O. &nbsp;|&nbsp; <strong>License:</strong> Public Domain (No rights reserved)
+          &nbsp;|&nbsp; <strong>Revision:</strong> v1.0
+        </div>
+      </header>
+
+      <nav class="toc">
+        <strong>目次</strong>
+        <ul>
+          <li><a href="#sec1">1. システム概要と構成</a></li>
+          <li><a href="#sec2">2. 数値表現と共通仕様</a></li>
+          <li><a href="#sec3">3. 公開API（Perl / C）</a></li>
+          <li><a href="#sec3-1">3.1 素数判定</a></li>
+          <li><a href="#sec3-2">3.2 素数証明</a></li>
+          <li><a href="#sec3-3">3.3 素数検索</a></li>
+          <li><a href="#sec3-4">3.4 素因数分解</a></li>
+          <li><a href="#sec4">4. 環境変数・コンパイル時制御</a></li>
+          <li><a href="#sec5">5. ビルドと利用例</a></li>
+          <li><a href="#sec6">6. 付録 - 素因数分解の性能目安</a></li>
+        </ul>
+      </nav>
+
+      <h2 id="sec1">1. システム概要と構成</h2>
+      <p>
+        外部の多倍長演算ライブラリ (GMPや公開システム等) に一切依存せず、完全フルスクラッチの C言語コア と
+        Perl＋Inline::C ラッパーで構成された、<strong>最大512bit (10進155桁)</strong>
+        対応の高速整数論演算スイートである。
+        <strong>素数判定・素数証明・素数検索・素因数分解の4機能</strong>を提供する。素因数分解では、標準 (自動)
+        でマルチスレッド並列計算に対応している。
+      </p>
+      <div style="margin-top: 0; margin-bottom: 0; width: 100%; overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align-last: center; width: 15%">機能</th>
+            <th style="text-align-last: center; width: 22%">ファイル</th>
+            <th style="text-align-last: center">役割・概要</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align-last: center">
+              <strong>多倍長整数<br />計算ロジック<br />(基盤コア)</strong>
+            </td>
+            <td><code>bn_clib.c</code></td>
+            <td>
+              512bit 幅 (64bit×8ワード) の多倍長整数演算ライブラリ。基本演算 / 10進数入出力 / 除算 / GCD / 逆元 /
+              モンゴメリ乗算 (CIOS法)・二乗 (SOS法) などを扱う。完全ループ展開・ブランチレス選択マージ・法の有効ワード数
+              (<code>nl</code>) 別カーネルによる最適化を含む。
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: center"><strong>素数判定</strong></td>
+            <td><code>bn_bpsw.c</code></td>
+            <td>
+              2<sup>64</sup> 未満はミラー・ラビン法 (7つの基数で確定的な判定)。2<sup>64</sup> 以上は BPSW
+              (ミラー・ラビン基数2＋強Lucasテスト) による確率的判定 (反例は未発見だが未証明)。
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: center"><strong>素数証明</strong></td>
+            <td><code>bn_ecpp.c</code><br /><code>hilbert_table.h</code></td>
+            <td>
+              <strong>510bit以下</strong>の素数に対し、楕円曲線素数証明 (ECPP)
+              により検証可能な素数証明書を生成・検証する。証明書は PARI/GP (<code>primecert</code> /
+              <code>primecertisvalid</code>) 互換形式。
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: center"><strong>素数検索</strong></td>
+            <td><code>bn_primes.c</code></td>
+            <td>
+              窓篩 (Window Sieve)＋BPSW素数判定による高速区間・個数検索
+              (最大100件までに制限)。最大探索距離は、最小数～最大数に巨大区間を指定されても、クラメール予想の100倍で打ち切る安全設計。
+            </td>
+          </tr>
+          <tr>
+            <td style="text-align: center"><strong>素因数分解</strong></td>
+            <td><code>bn_factor.c</code><br /><code>bn_ecm.c</code><br /><code>bn_siqs.c</code></td>
+            <td>
+              ポラード・ロー法 (ブレント版)・マルチスレッドECM・マルチスレッドSIQS (Knuth-Schroeppel
+              乗数選択、グレイコード初期化、分岐レスバケット篩、SSE2、<strong>2大素数変種 (2LP: グラフ閉路検出)</strong
+              >、Block Lanczos 法など) の併用。
+            </td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center">
+              <strong>Perl＋Inline::C<br />I/F ラッパー <br />(wrapper)</strong>
+            </td>
+            <td><code>is_prime512.pl</code><br /><code>primes512.pl</code><br /><code>factor512.pl</code></td>
+            <td>
+              Inline::C
+              によるC関数とPerlのバインディング。アプリケーションからC公開関数へのアクセス、対話型CLI／環境変数による試験環境を提供する。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <h3>動作環境</h3>
+      <ul>
+        <li>
+          <strong>対応アーキテクチャ:</strong> x86_64（<code>unsigned __int128</code> 必須。x86_64環境では
+          <code>divq</code> 命令による高速除算も併用）
+        </li>
+        <li><strong>コンパイラ:</strong> GCC・Clang（推奨: <code>-O3 -march=native -fopenmp</code>）</li>
+        <li>
+          <strong>Perl環境:</strong> Perl 5＋Inline::C (Windows環境は「<strong>Strawberry Perl for Windows</strong
+          >」で検証。Windows環境では OpenMP ランタイムのスピン待機デッドロック防止のため、<code
+            >OMP_WAIT_POLICY=PASSIVE</code
+          >
+          を自動設定)
+        </li>
+      </ul>
+
+      <h3>再入可能性（スレッド安全性）</h3>
+      <p>本ライブラリおよび Perl バインディングの並列実行・同時呼び出しに関する仕様は以下のとおり。</p>
+
+      <h4>(1) 実行形態別の安全性</h4>
+      <div style="margin-top: 0; margin-bottom: 0; width: 100%; overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="white-space: nowrap; text-align: center; width: 28%">実行形態</th>
+            <th style="white-space: nowrap; text-align: center; width: 18%">安全性</th>
+            <th style="white-space: nowrap; text-align: center;">備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>マルチプロセス実行</strong><br />(別端末・別ウィンドウ・多重起動)</td>
+            <td>安全 (対応)</td>
+            <td>プロセスごとにメモリ空間が独立しているため、グローバル変数の競合は発生しない。</td>
+          </tr>
+          <tr>
+            <td><strong>内部の並列処理</strong><br />(OpenMP)</td>
+            <td>安全 (対応)</td>
+            <td>
+              ターミナル初期化や進捗制御は並列リージョンの外側で実行されるため、スレッド競合やセグメンテーション違反は発生しない。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>外部マルチスレッド実行</strong><br />(同一プロセス内からの同時呼び出し)</td>
+            <td style="white-space: nowrap;">一部非対応</td>
+            <td>関数ごとに仕様が異なる。(下記(2)参照)</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <h4>(2) 関数別のスレッド安全性（同一プロセス内）</h4>
+      <ul>
+        <li>
+          <code>bn_is_prime</code> / <code>bn_primes</code> / <code>ecpp_verify_str</code> :
+          (<strong>スレッドセーフ・再入可能</strong>)
+          可変のグローバル状態を持たないため、同一プロセス内の複数スレッドから同時に呼び出し可能。
+        </li>
+        <li>
+          <code>ecpp_prove_str</code> / <code>bn_factor</code> : (<strong>スレッドアンセーフ・再入不可</strong>)
+          内部に共有の作業テーブル・乱数状態 (<code>bn_ecpp.c</code>) や進捗表示制御用のグローバル変数
+          (<code>bn_factor.c</code>)
+          を持つため、同一プロセス内の複数スレッドから同時に呼び出すことはできない。1つのプロセス内でマルチスレッド化する場合は、呼び出し側アプリケーションにて排他制御の実装が必要。
+        </li>
+      </ul>
+      <p>
+        一般的な使い方 (コマンドラインやバッチ多重実行、およびライブラリ内部の OpenMP
+        並列実行）においては、すでに安全な設計が完結している。
+      </p>
+      <h2 id="sec2">2. 数値表現と共通仕様</h2>
+
+      <h3>2.1 表現と範囲</h3>
+      <ul>
+        <li>
+          <strong>データ表現:</strong> 符号なし固定幅多倍長整数 <code>bn</code> (<code>uint64_t w[LIMBS]</code
+          >、リトルエンディアン順)。最大ビット幅: <strong>512bit</strong> (0 &le; n &lt; 2<sup>512</sup> &approx; 1.34
+          &times; 10<sup>154</sup>、10進数
+          <strong>最大155桁</strong>)。<code>BN_BITS=512</code>、<code>BN_MAXDIGITS=155</code>。
+        </li>
+        <li>
+          <strong>コンパイルオプション:</strong> <code>-DLIMBS=n</code> によりワード数変更が可能 (既定値
+          <code>LIMBS=8</code>)。<code>LIMBS=4</code> (256bit)、<code>LIMBS=6</code> (384bit)、<code>LIMBS=8</code>
+          (512bit) では、全基本演算とモンゴメリ乗算・二乗が完全ループ展開
+          (Unroll)＋ブランチレス選択マージで最適化される。また、法の実際のビット長に応じた有効ワード数 (<code
+            >nl = 1..8</code
+          >) 別カーネルを備え、小さな法に対する演算を高速化している (<code>-DBN_NO_NL</code> で無効化可)。
+        </li>
+        <li>
+          <strong>入力形式 (Perl API):</strong> 10進数の数字列 (文字列)
+          として渡す。上限を超える値や非数字が含まれる場合は例外 (<code>croak</code>) を送出する。
+        </li>
+        <li>
+          <strong>素数証明の実質上限:</strong> ECPP内部で Cornacchia 法の <code>4N = t^2 + |D|v^2</code> を計算する際、N
+          が 510bit のときに <code>4N</code> が 512bit に達するため、実用上の最大入力は
+          <strong>510bit以下 (10進数 約154桁)</strong> となる。
+        </li>
+        <li>
+          <strong>素因数分解の実質上限:</strong> SIQS内部で乗数 k を掛けた kN が
+          <strong>509bit以下</strong> に収まる必要があるため、実用上の最大入力は
+          <strong>10進数 約153桁</strong> となる。分解できなければ
+          <code>C:</code> 付きでそのまま返す。例外にはならない。
+        </li>
+      </ul>
+
+      <h3>2.2 入力とエラー</h3>
+      <ul>
+        <li>
+          <strong>引数の受理規則:</strong> 入力数値は10進の数字列。<code>bn_parse</code>
+          は先頭の空白・タブは読み飛ばす／先頭ゼロは可／末尾の空白・タブ・改行は可／符号 (＋,
+          －)・カンマ・小数点・空文字列・2<sup>512</sup> 以上の桁数は不可。
+        </li>
+        <li>
+          <strong>不可となる入力:</strong> C関数では <code>bn_parse</code> が -1 を返す (<code>ecpp_prove_str</code>
+          では <code>status=1</code>)。Perl APIでは <code>croak</code> を送出する。2<sup>64</sup>
+          以上の値は必ず文字列形式で渡すこと。
+        </li>
+      </ul>
+
+      <h2 id="sec3">3. 公開API（Perl / C）</h2>
+
+      <h3 id="sec3-1">3.1 素数判定 (is_prime512 / bn_is_prime)</h3>
+      <p>与えられた正の整数が素数であるかを判定する。</p>
+      <div class="api-box">
+        <strong>Perl:</strong> $res = is_prime512($num_str)<br />
+        <strong>C &nbsp;&nbsp;:</strong> int bn_is_prime(const bn *n)
+      </div>
+      <ul>
+        <li>
+          <strong>引数:</strong> <code>$num_str</code> / <code>n</code> — 判定対象の正の整数 (最大155桁の10進数字列、C
+          では <code>bn</code> 構造体)
+        </li>
+        <li>
+          <strong>戻り値:</strong> 素数なら <code>1</code>、それ以外は <code>0</code>。0と1は正常入力として
+          <code>0</code> を返す。
+        </li>
+        <li>
+          <strong>採用アルゴリズム:</strong>
+          <ol>
+            <li>
+              <strong>前処理:</strong> 37以下の12個の素数による試し割り、および 37<sup>2</sup> = 1369 未満の即時確定。
+            </li>
+            <li>
+              <strong>2<sup>64</sup> 未満:</strong> 7つの決定性基数
+              <code>{2, 325, 9375, 28178, 450775, 9780504, 1795265022}</code> による素数テスト (数学的確定判定)。
+            </li>
+            <li>
+              <strong>2<sup>64</sup> 以上:</strong> BPSW判定 (基数2のミラー・ラビンテスト＋
+              <code>n mod 64</code> テーブル併用完全平方数除外＋Selfridgeの方法Aによる強Lucasテスト)。事前の 3
+              での試し割りにより、512bit最大値付近でも n + 1 の桁溢れが起きないことが数学的に保証されている。
+            </li>
+          </ol>
+        </li>
+      </ul>
+      <h3 id="sec3-2">3.2 素数証明 (ecpp_prove / ecpp_verify / ecpp_prove_str / ecpp_verify_str)</h3>
+      <p>
+        <strong>510bit以下</strong>の素数に対し、楕円曲線素数証明 (ECPP: Goldwasser-Kilian / Atkin-Morain 方式)
+        により数学的に検証可能な素数証明書を生成・検証する。
+      </p>
+      <div class="api-box">
+        <strong>Perl (生成):</strong> $cert = ecpp_prove($num_str)<br />
+        <strong>Perl (検証):</strong> $ok &nbsp;&nbsp;= ecpp_verify($num_str, $cert)<br />
+        <strong>C &nbsp;&nbsp;&nbsp;(生成):</strong> char *ecpp_prove_str(const char *num, int *status)<br />
+        <strong>C &nbsp;&nbsp;&nbsp;(検証):</strong> int ecpp_verify_str(const char *num, const char *cert)
+      </div>
+      <ul>
+        <li>
+          <strong>ecpp_prove_str の戻り値・ステータス:</strong> 戻り値は <code>malloc</code> された証明書文字列
+          (呼び出し側が <code>free</code> すること)。失敗時は <code>NULL</code>。<code>*status</code> は <code>0</code>:
+          成功 / <code>1</code>: 不正な入力か510bit超 / <code>2</code>: 合成数 / <code>3</code>: 証明を作れなかった。
+        </li>
+        <li>
+          <strong>ecpp_verify_str の戻り値:</strong> 検証成功で <code>1</code>、不正または対象の数値との不一致なら
+          <code>0</code>。
+        </li>
+      </ul>
+
+      <h4>証明書のフォーマット (PARI/GP 互換)</h4>
+      <p>
+        PARI/GP の <code>primecert</code> /
+        <code>primecertisvalid</code> と同一の形式を採用しており、外部ツールによる独立検証が可能である。
+      </p>
+      <ul>
+        <li><strong>64bit以下の素数:</strong> 数そのものの10進文字列（例: <code>"1000000007\n"</code>）。</li>
+        <li>
+          <strong>64bit超の素数:</strong> 各段を <code>[N, t, s, a4, [x, y]]</code> とするチェーン配列（1行）。曲線
+          <em>y<sup>2</sup> &equiv; x<sup>3</sup> + a<sub>4</sub>x + a<sub>6</sub></em> (mod <em>N</em>) (<em
+            >a<sub>6</sub></em
+          >
+          は点 (<em>x, y</em>) から一意に決定)、位数 <em>m = N + 1 &minus; t = s &middot; q</em>、条件
+          <em>q &gt; (N<sup>1/4</sup> + 1)<sup>2</sup></em> を満たし、次段の <em>N</em> に
+          <em>q</em> を引き継いで64bit以下の確定素数まで降下する。
+        </li>
+      </ul>
+
+      <h4>採用アルゴリズムと検証済みテーブル (hilbert_table.h)</h4>
+      <ol>
+        <li>
+          <strong>類数 h(D) ≤ 8 完全335判別式テーブル:</strong> <code>hilbert_table.h</code> に負の基本判別式全335個
+          (<em>h=1</em>: 9個 [D=-3,-4含む] / <em>h=2</em>: 18個 / <em>h=3</em>: 16個 / <em>h=4</em>: 54個 / <em>h</em>=5: 25個 / <em>h</em>=6: 51個 /&nbsp; <em>h</em>=7: 31個&nbsp; / <em>h</em>=8: 131個)
+          のヒルベルト類多項式を収録。<em>h(D) ≤ 2</em> (27個) は120桁精度の <em>j</em> 不変量から再計算照合済み、<em
+            >h(D) = 3, 4</em
+          >
+        は PARI/GP の <code>polclass(D)</code> で生成し <code>mpmath</code> (400桁精度)、<em>h(D)</em> = 5, 6, 7, 8 も PARI/GP の <code>polclass(D)</code> で生成し <code>mpmath</code> (700桁精度) の独立計算で全件照合済み。</li>
+        <li>
+          <strong>段階探索と位数分解:</strong> まずコストの低い <em>h(D) &le; 2</em> を試し、行き詰まった場合のみ
+          <em>h(D) = 3, 4, 5, 6, 7, 8</em> (Cantor-Zassenhaus 法による求根) へ拡張。Cornacchia 法で
+          <em>4N = u<sup>2</sup> + |D|v<sup>2</sup></em> を解いて位数候補
+          <em>m</em> を作り、ブロック事前乗算を用いた高速試し割り (<code>ECPP_TRIAL_MAX = 262144</code>) と内蔵 ECM
+          (<code>ecpp_ecm_curve</code>) で <em>m = k &middot; q</em> に分解する。
+        </li>
+        <li>
+          <strong>二段階座標演算による高速化と厳密保証:</strong> 探索フェーズは逆元演算の不要なヤコビアン射影座標
+          (<code>ecj_mul</code>) で約10倍高速に候補を絞り込み、返却前にアフィン座標 (<code>ecpp_verify_chain</code>)
+          で全段を厳密自己検証 (<code>ECPP_SELFCHECK = 1</code>) して数学的完全性を保証する。
+        </li>
+      </ol>
+
+      <h3 id="sec3-3">3.3 素数検索 (primes512 / bn_primes)</h3>
+      <p>指定された最小数以上の素数を昇順に探索し、最大100件または1件を返す。</p>
+      <div class="api-box">
+        <strong>Perl:</strong> $aref = primes512($min_str [, $max_str [, $count]])<br />
+        <strong>C &nbsp;&nbsp;:</strong> int bn_primes(bn out[100], const bn *mn, const bn *mx, unsigned count_in)
+      </div>
+      <div style="margin-top: 0; margin-bottom: 0; width: 100%; overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="white-space: nowrap; text-align: center;">引数</th>
+            <th style="white-space: nowrap; text-align: center;">引数の意味</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>min_str</code> / <code>mn</code></td>
+            <td>探索開始数 (この数を含む)</td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>max_str</code> / <code>mx</code></td>
+            <td>探索上限数 (この数を含む)。省略または 0 で上限なし</td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>count</code> / <code>count_in</code></td>
+            <td>要求個数 1〜100 (101以上は100に丸め)。省略または 0 : max指定時は 100 、max指定なしは 1</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <ul>
+        <li>
+          <strong>戻り値:</strong> Perlでは昇順の10進数字列の配列リファレンス。Cでは見つかった個数 (<code>bn</code>
+          構造体の配列 <code>out[100]</code> に結果の素数がセットされる)。
+        </li>
+        <li>
+          <strong>窓篩 (Window Sieve)＋BPSW判定:</strong> 固定幅の窓篩 (篩上限倍率 <code>PL_BFACT = 16</code>、上限
+          65,536) で奇数の合成数の約9割を高速に枝刈りし、生き残った候補のみに <code>bn_is_prime</code> (BPSW法)
+          を実行する。
+        </li>
+        <li>
+          <strong>打ち切り・限界:</strong> 上限省略時はクラメール予想の100倍 (<code
+            >max = 100 &times; (ln min)<sup>2</sup></code
+          >、最小 100,000) で打ち切り、探索限界は <strong>2<sup>512</sup> &minus; 1</strong>。<code>max &lt; min</code>
+          の場合、C は -1、Perl は <code>croak</code> を送出する。
+        </li>
+      </ul>
+
+      <h3 id="sec3-4">3.4 素因数分解 (factor512 / bn_factor)</h3>
+      <p>与えられた正の整数を素因数分解し、昇順の素因数リストを返す。</p>
+      <div class="api-box">
+        <strong>Perl:</strong> $aref = factor512($num_str [, $ecm_level [, $use_siqs]])<br />
+        <strong>C &nbsp;&nbsp;:</strong> int bn_factor(bn out[], char fl[], const bn *n, int ecm_level, int use_siqs)
+      </div>
+      <div style="margin-top: 0; margin-bottom: 0; width: 100%; overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="white-space: nowrap; text-align: center;">引数</th>
+            <th style="white-space: nowrap; text-align: center;">引数の意味</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>ecm_level</code></td>
+            <td>
+              ECM段階の上限。指定 1〜5。0または省略で自動設定 (下記)。負数は0、6以上は5に丸められる。N
+              を指定すると、段階1から N までを順に試す。
+            </td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>use_siqs</code></td>
+            <td>0 以外でSIQS使用 (既定1)、0で無効 (使用しない)。SIQSは残余の合成数が64bit以上のときのみ使う。</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <ul>
+        <li>
+          <strong>戻り値 (Perl):</strong>
+          昇順にソートされた素因数の10進文字列の配列リファレンス。未分解のまま残った合成数因子は、先頭に
+          <code>C:</code> を付与して数値の昇順位置に返す (例: <code>"C:12345..."</code>)。
+        </li>
+        <li>
+          <strong>戻り値 (C):</strong> 因子の総数。未分解因子は <code>fl[i]=1</code>。<code>out[]</code>/<code
+            >fl[]</code
+          >
+          は <code>FACTOR_MAXF</code> (<code>=514</code>) 要素以上を確保する。入力 0 と 1 は空リスト (C は 0) を返す。
+        </li>
+      </ul>
+
+      <h4>5段階の素因数分解パイプライン</h4>
+      <ul>
+        <li>
+          <strong>フェーズ1：試し割り (Trial Division):</strong> 1,000 未満の全素数で除算。商が 1009<sup>2</sup>
+          未満になれば即座に素数確定。
+        </li>
+        <li>
+          <strong>フェーズ2：完全冪・平方数検査:</strong>
+          <code>bn_is_prime</code> で素数判定を行い、合成数であれば完全平方数 (<code>bn_is_square</code>) および素数乗冪
+          <em>r<sup>k</sup></em> (512bitでは <em>k</em> &le; 51) を二分探索で抽出。
+        </li>
+        <li>
+          <strong>フェーズ3：ポラード・ロー法 (ブレント版):</strong> 残余のビット長が
+          <strong>128bit以下</strong> の場合のみ実行（バッチGCD幅 128、最大 131,072 ステップ）。約 2<sup>32</sup>
+          までの素因数をミリ秒単位で回収する。
+        </li>
+        <li>
+          <strong>フェーズ4：マルチスレッド ECM (楕円曲線法):</strong> モンゴメリ曲線 (X:Z) ＋ Suyamaパラメータ化 ＋
+          モンゴメリ・ラダー。Stage 2 はホイール係数 D = 210 の BSGS 法 (<strong>B2 = 30 &times; B1</strong
+          >)。自動段階設定は、64桁未満: 段階2 / 64〜97桁: 段階3 / 98桁以上: 段階4（段階5は
+          <code>ecm_level=5</code> 明示時のみ）。
+        </li>
+        <li>
+          <strong>フェーズ5：マルチスレッド SIQS (自己初期化二次篩法):</strong> Knuth-Schroeppel 乗数選択 ＋
+          グレイコード差分初期化 ＋ L1適合ブロック篩 (既定32KB) ＋ 分岐レスバケット篩 (<code>SQ_BL=3</code>) ＋ SSE2
+          16バイト並列閾値走査 ＋ 多項式値漸化計算＆<code>divq</code>高速除算 ＋
+          <strong>2大素数変種 (2LP、70桁以上で既定有効)</strong>。2LP では 64bitモンゴメリ素数判定とポラード・ロー法
+          (ブレント版) で余りを2素数に分解し、森 (フォレスト)
+          構造のグラフで閉路検出・関係式結合を行う。線形代数は特異列除去＋重複列ハッシュ除去＋GF(2) 幅64 Block Lanczos
+          法 (OpenMP並列) を採用。
+        </li>
+      </ul>
+
+      <h2 id="sec4">4. 環境変数・コンパイル時制御</h2>
+
+      <h3>
+        4.1 実行時環境変数（素因数分解 <code>bn_factor.c</code> / <code>bn_ecm.c</code> / <code>bn_siqs.c</code>）
+      </h3>
+      <p>
+        再コンパイルなしで以下の環境変数により挙動とパラメータを制御できる。<code>SQ_</code>
+        で始まるものは試験用のため互換性を保証しない。
+      </p>
+      <div style="margin-top: 0; margin-bottom: 0; width: 100%; overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="white-space: nowrap; text-align: center;">環境変数名</th>
+            <th style="white-space: nowrap; text-align: center;">既定値</th>
+            <th style="white-space: nowrap; text-align: center;">説明・指定値</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>OMP_NUM_THREADS</code></td>
+            <td style="white-space: nowrap; text-align: center;">論理コア数</td>
+            <td>OpenMP による並列スレッド数</td>
+          </tr>
+          <tr>
+            <td><code>FACTOR_PROGRESS</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>30</code></td>
+            <td>64桁以上の処理における進捗出力間隔(秒)。<code>0</code> で進捗表示を無効化</td>
+          </tr>
+          <tr>
+            <td><code>FACTOR_PROGRESS_CR</code></td>
+            <td style="white-space: nowrap; text-align: center;">自動判定</td>
+            <td><code>1</code> : 同一行に上書き出力、<code>0</code> : 通常の改行出力</td>
+          </tr>
+          <tr>
+            <td><code>SIQS_VERBOSE</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>0</code></td>
+            <td><code>1</code> : SIQS完了時にフェーズ別時間・バケット内訳・2LP統計 (閉路長・木深さ等) を出力</td>
+          </tr>
+          <tr>
+            <td><code>SQ_FB</code></td>
+            <td style="white-space: nowrap; text-align: center;">自動算出</td>
+            <td>SIQS の因子基底 (Factor Base) 数の強制上書き</td>
+          </tr>
+          <tr>
+            <td><code>SQ_M</code></td>
+            <td style="white-space: nowrap; text-align: center;">自動算出</td>
+            <td>SIQS のふるい区間半幅 M の強制上書き</td>
+          </tr>
+          <tr>
+            <td><code>SQ_S</code></td>
+            <td style="white-space: nowrap; text-align: center;">自動算出</td>
+            <td>SIQS の多項式 a を構成する素数個数 s の強制上書き</td>
+          </tr>
+          <tr>
+            <td><code>SQ_SLACK</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>9.0</code></td>
+            <td>SIQS のふるい閾値マージン (ビット単位)</td>
+          </tr>
+          <tr>
+            <td><code>SQ_LPK</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>100</code></td>
+            <td>SIQS の大きな素数の上限倍率 (<code>lpb = SQ_LPK &times; P_max</code>)</td>
+          </tr>
+          <tr>
+            <td><code>SQ_BL</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>3</code></td>
+            <td>分岐レスバケットモード (<code>bit0</code> : 1回当たり最適化, <code>bit1</code> : 2回当たり最適化)</td>
+          </tr>
+          <tr>
+            <td><code>SQ_BS</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>32768</code></td>
+            <td>篩のブロック長 (2のべき、<code>1024</code>〜<code>65536</code>)</td>
+          </tr>
+          <tr>
+            <td><code>SQ_DLP</code></td>
+            <td style="white-space: nowrap; text-align: center;">自動 (70桁〜)</td>
+            <td>
+              <code>1</code> なら大きな素数 2個 (2LP) を使う (既定: 70桁以上で <code>1</code>、70桁未満で
+              <code>0</code>)
+            </td>
+          </tr>
+          <tr>
+            <td><code>SQ_LP2</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>1.7</code></td>
+            <td>2LP のしきい値余裕 (LP上限の対数に掛ける倍率)</td>
+          </tr>
+          <tr>
+            <td><code>SQ_FBS</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>1.0</code></td>
+            <td>2LP のときの因子基底数の追加補正倍率</td>
+          </tr>
+          <tr>
+            <td><code>SQ_PC</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>5</code></td>
+            <td>1ブロックの候補がこの数以下なら、候補ごとの乗算逆元剰余で当たりを調べる</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <h3>4.2 コンパイル時オプション（素数証明 <code>bn_ecpp.c</code>）</h3>
+      <div style="margin-top: 0; margin-bottom: 0; width: 100%; overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="white-space: nowrap; text-align: center;">マクロ名</th>
+            <th style="white-space: nowrap; text-align: center;">既定値</th>
+            <th style="white-space: nowrap; text-align: center;">説明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>ECPP_SELFCHECK</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>1</code></td>
+            <td>
+              証明書返却前の厳密アフィン検証 (<code>1</code> : 有効, <code>0</code> : 無効。外部検証前提なら
+              <code>0</code> で約3割高速化)
+            </td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>ECPP_TRIAL_MAX</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>262144</code></td>
+            <td>位数候補 <em>m</em> の試し割り上限</td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>ECPP_ECM_CALLS</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>600</code></td>
+            <td>1つの素数証明あたりの内蔵ECM呼び出し上限回数</td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>ECPP_MAX_STEPS</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>200</code></td>
+            <td>証明チェーンの最大段数</td>
+          </tr>
+          <tr>
+            <td style="white-space: nowrap; text-align: center;"><code>ECPP_MAX_NODES</code></td>
+            <td style="white-space: nowrap; text-align: center;"><code>300</code></td>
+            <td>探索ノード数の上限</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <h2 id="sec5">5. ビルドと利用例</h2>
+      <p>
+        本ライブラリ群は、すべて <code>static</code> 関数で構成された単一ファイル完結 (Unity Build)
+        形式となっているため、Perl を介さずに純粋な C言語プログラムから
+        <code>#include</code> するだけで、スタンドアロン実行バイナリを生成できる。
+      </p>
+
+      <h3>5.1 モジュール依存関係</h3>
+      <pre><code>bn_clib.c (512bit多倍長計算, LIMBS=8)
+ └─ bn_bpsw.c (素数判定)
+     ├─ bn_primes.c (素数検索)
+     ├─ bn_ecpp.c (素数証明・検証, hilbert_table.h 内包)
+     └─ bn_factor.c (素因数分解)
+         ├─ bn_ecm.c (ECM楕円曲線法)
+         └─ bn_siqs.c (SIQS二次篩法・2LP対応)</code></pre>
+      <p>
+        基盤となるモジュールソースには include guard があり、重複 include を防止している。<code>bn_factor.c</code>
+        は下位を内包するため、利用側は <code>#include "bn_factor.c"</code> のみを書く（<code>bn_ecpp.c</code> も専用の
+        ECM 部品 <code>ecpp_ecm_*</code> を内包しており
+        <code>bn_ecm.c</code> と衝突しない）。素数判定・素数検索・素数証明は
+        <code>-O3 -march=native</code>、素因数分解は加えて <code>-fopenmp</code> を指定してビルドする。
+      </p>
+
+      <h3>5.2 C言語からの直接利用ガイド</h3>
+
+      <h4>5.2.1 サンプル①：素数判定 CLI (<code>prime_check.c</code>)</h4>
+      <pre><code>// コンパイル: gcc -O3 -march=native prime_check.c -o prime_check -lm
+#include &lt;stdio.h&gt;
+#include "bn_bpsw.c"
+
+int main(int argc, char **argv) {
+    if (argc &lt; 2) {
+        fprintf(stderr, "使い方: %s &lt;判定する正の整数 (最大%d桁)&gt;\n", argv[0], BN_MAXDIGITS);
+        return 1;
+    }
+    bn n;
+    if (bn_parse(&amp;n, argv[1]) != 0) {
+        fprintf(stderr, "エラー: 不正な数値または512bit上限超過です。\n");
+        return 1;
+    }
+    int is_p = bn_is_prime(&amp;n);
+    printf("%s : %s\n", argv[1], is_p ? "素数です (PRIME)" : "素数ではありません (NOT PRIME)");
+    return 0;
+}</code></pre>
+
+      <h4>5.2.2 サンプル②：素数証明・検証 CLI (<code>ecpp_cli.c</code>)</h4>
+      <pre><code>// コンパイル: gcc -O3 -march=native ecpp_cli.c -o ecpp_cli -lm
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "bn_bpsw.c"
+#include "bn_ecpp.c"
+
+int main(int argc, char **argv) {
+    if (argc &lt; 2) {
+        fprintf(stderr, "使い方: %s &lt;510bit以下の素数 (最大153桁)&gt;\n", argv[0]);
+        return 1;
+    }
+    int status = 0;
+    char *cert = ecpp_prove_str(argv[1], &amp;status);
+    if (!cert) {
+        fprintf(stderr, "エラー: 証明生成失敗 (status=%d)\n", status);
+        return 1;
+    }
+    int valid = ecpp_verify_str(argv[1], cert);
+    printf("検証結果: %s\n証明書:\n%s", valid ? "VALID (確定素数)" : "INVALID", cert);
+    free(cert);
+    return 0;
+}</code></pre>
+
+      <h4>5.2.3 サンプル③：素数検索 CLI (<code>prime_search.c</code>)</h4>
+      <pre><code>// コンパイル: gcc -O3 -march=native prime_search.c -o prime_search -lm
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "bn_primes.c"
+
+int main(int argc, char **argv) {
+    if (argc &lt; 2) {
+        fprintf(stderr, "使い方: %s &lt;最小数&gt; [最大数 (0で上限なし)] [要求数 (1..100)]\n", argv[0]);
+        return 1;
+    }
+    bn mn, mx, out[100];
+    bn_zero(&amp;mx);
+    unsigned count = 0;
+    if (bn_parse(&amp;mn, argv[1]) != 0) {
+        fprintf(stderr, "エラー: 最小数の指定が不正です。\n");
+        return 1;
+    }
+    if (argc &gt;= 3 &amp;&amp; bn_parse(&amp;mx, argv[2]) != 0) {
+        fprintf(stderr, "エラー: 最大数の指定が不正です。\n");
+        return 1;
+    }
+    if (argc &gt;= 4) count = (unsigned)atoi(argv[3]);
+    int found = bn_primes(out, &amp;mn, &amp;mx, count);
+    if (found &lt; 0) {
+        fprintf(stderr, "エラー: 最大数が最小数より小さく指定されています。\n");
+        return 1;
+    }
+    printf("見つかった素数: %d 個\n", found);
+    char buf[BN_MAXDIGITS + 4];
+    for (int i = 0; i &lt; found; i++) {
+        bn_format(&amp;out[i], buf);
+        printf("[%d] %s\n", i + 1, buf);
+    }
+    return 0;
+}</code></pre>
+
+      <h4>5.2.4 サンプル④：素因数分解 CLI (<code>factor_cli.c</code>)</h4>
+      <pre><code>// コンパイル: gcc -O3 -march=native -fopenmp factor_cli.c -o factor_cli -lm
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include "bn_factor.c"
+
+int main(int argc, char **argv) {
+    if (argc &lt; 2) {
+        fprintf(stderr, "使い方: %s &lt;分解する正の整数&gt; [ECM段階 (0..5)] [SIQS使用 (1/0)]\n", argv[0]);
+        return 1;
+    }
+    bn n;
+    if (bn_parse(&amp;n, argv[1]) != 0) {
+        fprintf(stderr, "エラー: 不正な数値または上限超過です。\n");
+        return 1;
+    }
+    int ecm_level = (argc &gt;= 3) ? atoi(argv[2]) : 0;
+    int use_siqs  = (argc &gt;= 4) ? atoi(argv[3]) : 1;
+    bn out[FACTOR_MAXF];
+    char fl[FACTOR_MAXF];
+    double t0 = ecm_now();
+    int cnt = bn_factor(out, fl, &amp;n, ecm_level, use_siqs);
+    double elapsed_ms = (ecm_now() - t0) * 1000.0;
+    printf("分解対象: %s\n", argv[1]);
+    printf("素因数  : ");
+    char buf[BN_MAXDIGITS + 8];
+    for (int i = 0; i &lt; cnt; i++) {
+        bn_format(&amp;out[i], buf);
+        printf("%s%s%s", fl[i] ? "C:" : "", buf, (i + 1 &lt; cnt) ? ", " : "\n");
+    }
+    printf("実行時間: %.3f ms\n", elapsed_ms);
+    return 0;
+}</code></pre>
+
+      <h2 id="sec6">6. 付録 - 素因数分解の性能目安</h2>
+      <p>
+        8スレッド環境での実測の目安。小さめの素因数が混じる数は ECM
+        までで数ミリ秒〜数秒。素因数が同じ大きさ程度の半素数は SIQS
+        が必要になり、桁数とともに時間が急増する（512bit化における可変リム数モンゴメリ乗算、2LP導入等により、384bit版比で約
+        1.2〜1.8倍以上高速化）。
+      </p>
+      <div style="margin-top: 0; margin-bottom: 0; width: 100%; overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align: center; white-space: nowrap;">ケース</th>
+            <th style="text-align: center; white-space: nowrap;">　桁数　</th>
+            <th style="text-align: center; white-space: nowrap;">　　特徴　　</th>
+            <th style="text-align: center; white-space: nowrap;">時間</th>
+            <th style="text-align: center; white-space: nowrap;">　主なエンジン　</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="text-align: center; white-space: nowrap;">一般合成数</td>
+            <td style="text-align: center">90</td>
+            <td>小因子 (〜9桁)＋65桁素数</td>
+            <td style="text-align: center; white-space: nowrap;">約 20 ms</td>
+            <td>ブレント法＋BPSW</td>
+          </tr>
+          <tr>
+            <td style="text-align: center; white-space: nowrap;">中規模因子</td>
+            <td style="text-align: center;">96</td>
+            <td>19〜20桁の素因数&times;5</td>
+            <td style="text-align: center; white-space: nowrap;">約 800 ms</td>
+            <td>ECM 段階 (1〜3)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center; white-space: nowrap;">大きめの合成数</td>
+            <td style="text-align: center;">110</td>
+            <td>27桁の素因数を含む</td>
+            <td style="text-align: center; white-space: nowrap;">約 3.0 秒</td>
+            <td>ECM 段階 (1〜3)＋BPSW</td>
+          </tr>
+          <tr>
+            <td style="text-align: center; white-space: nowrap;">半素数<br>(最悪ケース)</td>
+            <td style="text-align: center;">77</td>
+            <td>39桁&times;39桁 の素因数</td>
+            <td style="text-align: center; white-space: nowrap;">約 25 秒</td>
+            <td>SIQS (2LP + Block Lanczos)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center; white-space: nowrap;">半素数<br>
+            (最悪ケース)</td>
+            <td style="text-align: center;">90</td>
+            <td>45桁&times;45桁 の素因数</td>
+            <td style="text-align: center; white-space: nowrap;">約 3分半</td>
+            <td>SIQS (2LP + Block Lanczos)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center; white-space: nowrap;">半素数<br>(最悪ケース)</td>
+            <td style="text-align: center;">95</td>
+            <td>48桁&times;48桁 の素因数</td>
+            <td style="text-align: center; white-space: nowrap;">約 20〜25分</td>
+            <td>SIQS (2LP + Block Lanczos)</td>
+          </tr>
+          <tr>
+            <td style="text-align: center; white-space: nowrap;">半素数<br>(最悪ケース)</td>
+            <td style="text-align: center;">100</td>
+            <td>50桁&times;50桁 の素因数</td>
+            <td style="text-align: center; white-space: nowrap;">約 1時間10分</td>
+            <td>SIQS (2LP + Block Lanczos)</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <footer>
+        512bit Number Theory Library &amp; Tool Suite — Public Domain (No rights reserved) — Document Revision v2.0
+      </footer>
+    </div>
+  </body>
+</html>
